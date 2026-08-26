@@ -569,16 +569,48 @@ a running MySQL server.
 
 ## Screenshots
 
-> Add screenshots here once you have run the application.
->
-> Suggested captures:
-> 1. `docs/screenshot-home.png` — the upload form
-> 2. `docs/screenshot-score.png` — the match score with the breakdown expanded
-> 3. `docs/screenshot-skills.png` — matching and missing skills
-> 4. `docs/screenshot-recommendations.png` — recommendations with their type badges
-> 5. `docs/screenshot-swagger.png` — Swagger UI listing all six endpoints
->
-> Embed with: `![Match score](docs/screenshot-score.png)`
+### Home — upload a resume and paste a job description
+
+![Upload form](docs/screenshot-home.png)
+
+### A real result
+
+Running the included `backend/sample-data/sample-resume.pdf` against a Java backend job
+description produces:
+
+```
+AI JOB MATCH SCORE          50%
+
+Semantic similarity         40%     (50% of the final score)
+Required skill match        75%     (30% of the final score)
+Keyword match               40%     (20% of the final score)
+
+MATCHING SKILLS             ✓ Java  ✓ Spring Boot  ✓ REST API  ✓ Selenium  ✓ JUnit
+MISSING REQUIRED SKILLS     ✗ SQL
+MISSING PREFERRED SKILLS    ✗ Docker  ✗ AWS
+IMPORTANT MISSING KEYWORDS  ✗ Microservices  ✗ Agile  ✗ Code reviews
+```
+
+A mid-range score here is the honest answer, not a failure: the sample resume genuinely
+does not evidence SQL, Docker, or AWS. A tool that reported 90% for this pairing would be
+flattering the candidate rather than helping them.
+
+The recommendations that accompany it stay on the right side of the honesty line:
+
+| Type | Advice |
+|---|---|
+| `HIGHLIGHT EXISTING EXPERIENCE` | Move MySQL and Spring Data JPA out of the general skills list and highlight the relational database and query-tuning work under experience |
+| `HIGHLIGHT EXISTING EXPERIENCE` | Incorporate "Agile" and "Microservices" into experience bullets *if you practised them* |
+| `SKILL TO LEARN` | Gain hands-on experience with Docker containerization |
+| `SKILL TO LEARN` | Familiarise yourself with core AWS services such as EC2 or RDS |
+
+Nothing suggests adding an unearned skill. Skills the resume already evidences are framed
+as "present this better"; skills it does not are framed as "learn this".
+
+> **More screenshots to add.** Capture with `Windows + Shift + S`, then run
+> `.\save-shot.ps1 <name>` from the project root to save straight into `docs/`.
+> Remaining: `score` (expand *"How this score was calculated"* first), `skills`,
+> `recommendations`, and `swagger`.
 
 ---
 
