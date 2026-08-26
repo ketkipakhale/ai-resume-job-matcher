@@ -4,7 +4,9 @@ Upload a resume PDF, paste a job description, and get an **explainable** match r
 a score you can check by hand, the skills you have and the ones you do not, honest
 recommendations, and interview questions drawn from the job itself.
 
-Built with Java 17, Spring Boot 3, Spring AI, MySQL, and React.
+Built with Java 17, Spring Boot 3, Spring AI, MySQL, and React. The AI provider is
+pluggable — it ships against Google Gemini's free tier and switches to OpenAI with a
+single profile flag, no code changes.
 
 ---
 
@@ -99,9 +101,9 @@ The model is never asked "how good is this candidate". That is the point.
               │    Service        Service   · weighted score
               │        │             │             │
               │        ▼             ▼             │
-              │      OpenAI       OpenAI           │
-              │    gpt-4o-mini   text-embedding    │
-              │                    -3-small        │
+              │     Gemini       Gemini            │
+              │  3.5-flash     embedding-001       │
+              │   (swappable for OpenAI)           │
               └────────────────┬──────────────────-┘
                                ▼
                        Spring Data JPA
@@ -160,10 +162,10 @@ is given the deterministic analysis as facts and told what it may and may not sa
 
 ### LLM — Large Language Model
 
-`gpt-4o-mini` via Spring AI, accessed through a single class, `LlmAnalysisService`. It
+`gemini-3.5-flash` via Spring AI, accessed through the `LlmAnalysisService` interface. It
 performs four distinct tasks: job analysis, resume skill extraction, recommendations, and
-interview questions. Isolating every model call behind one class means the rest of the
-application is testable without AI, and swapping providers touches one file.
+interview questions. Every model call sits behind that interface, so the rest of the
+application is testable without AI, and swapping providers is a configuration change.
 
 ### Prompt engineering
 
@@ -184,7 +186,7 @@ Temperature is set to 0.2 for consistency.
 
 ### Embeddings
 
-`text-embedding-3-small` maps each document to a 1536-dimension vector whose direction
+`gemini-embedding-001` maps each document to a high-dimensional vector whose direction
 encodes meaning. Both documents are embedded in **one batched request** — they must come
 from the same model to be comparable, and batching halves the latency.
 
@@ -295,7 +297,8 @@ it should not be read as a prediction of whether you will be shortlisted.
 
 **Backend** — Java 17 · Spring Boot 3.4.5 · Maven · Spring Web · Spring Data JPA ·
 Spring AI 1.0.0 · Lombok · Bean Validation
-**AI** — OpenAI `gpt-4o-mini` (chat) and `text-embedding-3-small` (embeddings), via Spring AI
+**AI** — Google Gemini `gemini-3.5-flash` (chat) and `gemini-embedding-001` (embeddings)
+via Spring AI, using Gemini's OpenAI-compatible API. Swappable to OpenAI via the `openai` profile.
 **PDF** — Apache PDFBox 3.0.3
 **Database** — MySQL 8
 **Frontend** — React 18 · Vite 6 · plain CSS
@@ -397,25 +400,61 @@ Copy [`backend/.env.example`](backend/.env.example) and fill in your own values.
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `OPENAI_API_KEY` | Yes | Used by Spring AI for both chat and embeddings |
+|  `GEMINI_API_KEY` | Yes | Used by Spring AI for both chat and embeddings |
 | `DB_USERNAME` | No | MySQL user, defaults to `root` |
 | `DB_PASSWORD` | Yes, if your MySQL user has one | MySQL password |
 
 Set them for the current PowerShell session:
 
 ```powershell
-$env:OPENAI_API_KEY="sk-your-key-here"
+$env:GEMINI_API_KEY="your-gemini-key-here"
 $env:DB_PASSWORD="your-mysql-password"
 ```
 
 Or permanently — reopen the terminal afterwards:
 
 ```powershell
-setx OPENAI_API_KEY "sk-your-key-here"
+setx GEMINI_API_KEY "your-gemini-key-here"
 ```
 
 The key is read by the backend at startup and is **never sent to the browser**. The React
 app only ever talks to this application's own API.
+
+### Getting a Gemini key
+
+1. Go to https://aistudio.google.com/apikey
+2. Sign in with a Google account
+3. Click **Create API key** and copy it
+
+The free tier covers both the chat model and the embedding model, and no payment method
+is required.
+
+> **Privacy note.** Google's free tier states that content may be used to improve their
+> products. This application sends resume text to the model, so on the free tier avoid
+> uploading a real resume containing personal details — the included
+> `backend/sample-data/sample-resume.pdf` is fictional and safe to use. Paid tiers do not
+> train on submitted content.
+
+### Switching AI provider
+
+The provider is configuration, not code. `LlmAnalysisService` and `EmbeddingService` are
+interfaces; the Spring AI implementation behind them talks to whichever OpenAI-compatible
+endpoint is configured. No controller, scoring, matching, or prompt code names a provider.
+
+To use OpenAI instead of Gemini:
+
+```powershell
+$env:OPENAI_API_KEY="sk-your-key-here"
+mvn spring-boot:run "-Dspring-boot.run.profiles=openai"
+```
+
+That profile lives in
+[`application-openai.properties`](backend/src/main/resources/application-openai.properties)
+and changes only the base URL, the request paths, and the model names. OpenAI is a paid
+API and needs billing credit on the account; Gemini's free tier does not.
+
+To point at any other OpenAI-compatible provider, or a locally hosted model, copy that
+profile and change the same four values.
 
 ---
 
@@ -427,7 +466,7 @@ app only ever talks to this application's own API.
 - Maven 3.9+
 - MySQL 8 running on `localhost:3306`
 - Node.js 18+
-- An OpenAI API key with available credit
+- A Google Gemini API key from https://aistudio.google.com/apikey (free, no card needed)
 
 ### 1. Start MySQL
 
@@ -443,7 +482,7 @@ The database itself is created automatically — the JDBC URL includes
 ### 2. Start the backend
 
 ```powershell
-$env:OPENAI_API_KEY="sk-your-key-here"
+$env:GEMINI_API_KEY="your-gemini-key-here"
 $env:DB_PASSWORD="your-mysql-password"
 cd backend
 mvn spring-boot:run
@@ -477,7 +516,7 @@ The full run makes several AI calls and takes roughly 15–30 seconds.
 |---|---|---|
 | `Communications link failure` | MySQL not running | `net start MYSQL80` as Administrator |
 | `Access denied for user 'root'` | `DB_PASSWORD` unset or wrong | Set it in the same terminal you run Maven from |
-| 502 with "AI service could not..." | Key unset, invalid, or out of credit | Set `OPENAI_API_KEY`, then **restart** the backend |
+| 502 with "AI service could not..." | Key unset, invalid, or  rejected | Set `GEMINI_API_KEY`, then **restart** the backend |
 | `Port 8080 was already in use` | Something else on 8080 | Change `server.port` in `application.properties` |
 | 400 "No readable text" on your resume | Your PDF is a scanned image | Use a text-based PDF; OCR is out of scope |
 | Semantic score lower than expected | Rescaling is working as designed | See the rescaling table above |

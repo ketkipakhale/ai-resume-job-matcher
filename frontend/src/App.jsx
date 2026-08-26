@@ -104,8 +104,9 @@ export default function App() {
             )}
             {error.status === 502 && (
               <p className="hint">
-                The AI service could not be reached. Check that OPENAI_API_KEY is set and that
-                the key has available credit, then try again.
+                The AI service could not be reached, or it is rate limiting this key. Free
+                API tiers allow only a few requests per minute, and one analysis makes
+                several. Waiting a minute and trying again usually resolves it.
               </p>
             )}
           </section>

@@ -40,7 +40,7 @@ class LlmGenerationTest {
 
     @BeforeEach
     void setUp() {
-        service = new LlmAnalysisService(ChatClient.builder(chatModel));
+        service = new SpringAiLlmAnalysisService(ChatClient.builder(chatModel));
     }
 
     private void modelReturns(String json) {

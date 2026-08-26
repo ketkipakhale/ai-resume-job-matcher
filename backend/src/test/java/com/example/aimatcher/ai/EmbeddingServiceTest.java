@@ -31,7 +31,7 @@ class EmbeddingServiceTest {
     private EmbeddingModel embeddingModel;
 
     @org.mockito.InjectMocks
-    private EmbeddingService embeddingService;
+    private SpringAiEmbeddingService embeddingService;
 
     @Test
     @DisplayName("Returns the vector produced by the model")

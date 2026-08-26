@@ -23,3 +23,10 @@ dist/
 # OS
 Thumbs.db
 .DS_Store
+
+# Local API key file (never commit)
+key.txt
+**/key.txt
+
+# Runtime logs
+*.log
