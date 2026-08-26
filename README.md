@@ -102,7 +102,7 @@ The model is never asked "how good is this candidate". That is the point.
               │        │             │             │
               │        ▼             ▼             │
               │     Gemini       Gemini            │
-              │  3.5-flash     embedding-001       │
+              │  flash-lite    embedding-001       │
               │   (swappable for OpenAI)           │
               └────────────────┬──────────────────-┘
                                ▼
@@ -162,7 +162,7 @@ is given the deterministic analysis as facts and told what it may and may not sa
 
 ### LLM — Large Language Model
 
-`gemini-3.5-flash` via Spring AI, accessed through the `LlmAnalysisService` interface. It
+`gemini-3.5-flash-lite` via Spring AI, accessed through the `LlmAnalysisService` interface. It
 performs four distinct tasks: job analysis, resume skill extraction, recommendations, and
 interview questions. Every model call sits behind that interface, so the rest of the
 application is testable without AI, and swapping providers is a configuration change.
@@ -297,7 +297,7 @@ it should not be read as a prediction of whether you will be shortlisted.
 
 **Backend** — Java 17 · Spring Boot 3.4.5 · Maven · Spring Web · Spring Data JPA ·
 Spring AI 1.0.0 · Lombok · Bean Validation
-**AI** — Google Gemini `gemini-3.5-flash` (chat) and `gemini-embedding-001` (embeddings)
+**AI** — Google Gemini `gemini-3.5-flash-lite` (chat) and `gemini-embedding-001` (embeddings)
 via Spring AI, using Gemini's OpenAI-compatible API. Swappable to OpenAI via the `openai` profile.
 **PDF** — Apache PDFBox 3.0.3
 **Database** — MySQL 8
@@ -569,9 +569,12 @@ a running MySQL server.
 
 ## Screenshots
 
-### Home — upload a resume and paste a job description
+### API documentation — Swagger UI
 
-![Upload form](docs/screenshot-home.png)
+All six endpoints, each documented with its request, response, and every error it can
+return. Available at `http://localhost:8080/swagger-ui.html` when the backend is running.
+
+![Swagger UI](docs/screenshot-swagger.png)
 
 ### A real result
 
@@ -609,8 +612,8 @@ as "present this better"; skills it does not are framed as "learn this".
 
 > **More screenshots to add.** Capture with `Windows + Shift + S`, then run
 > `.\save-shot.ps1 <name>` from the project root to save straight into `docs/`.
-> Remaining: `score` (expand *"How this score was calculated"* first), `skills`,
-> `recommendations`, and `swagger`.
+> Remaining: `home` (the upload form), `score` (expand *"How this score was calculated"*
+> first), `skills`, and `recommendations`.
 
 ---
 
