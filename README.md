@@ -569,6 +569,10 @@ a running MySQL server.
 
 ## Screenshots
 
+### Home — upload a resume and paste a job description
+
+![Upload form](docs/screenshot-home.png)
+
 ### API documentation — Swagger UI
 
 All six endpoints, each documented with its request, response, and every error it can
