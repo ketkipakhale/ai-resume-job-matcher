@@ -580,6 +580,25 @@ return. Available at `http://localhost:8080/swagger-ui.html` when the backend is
 
 ![Swagger UI](docs/screenshot-swagger.png)
 
+### The match score, with its working shown
+
+![Match score and breakdown](docs/screenshot-score.png)
+
+This is the heart of the project. The score is not a number the model produced — it is
+arithmetic the application performed, and the panel shows every input to it:
+
+```
+40.3 = (20.6 x 0.50) + (66.7 x 0.30) + (50.0 x 0.20)
+
+raw cosine similarity  0.6826, rescaled so 0.6 maps to 0% and 1.0 maps to 100%
+required skills        2 of 3 found
+keywords               2 of 4 found
+```
+
+Anyone can check that sum by hand, and the same resume and job will produce the same
+number every time. That is what "explainable" means here, and it is why the LLM is
+forbidden from scoring anything.
+
 ### A real result
 
 Running the included `backend/sample-data/sample-resume.pdf` against a Java backend job
